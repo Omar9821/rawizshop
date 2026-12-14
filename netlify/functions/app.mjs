@@ -88,13 +88,14 @@ function page(req, st, { title, desc, img, path = req.path, noindex = false, bod
   const image = img ? (img.startsWith('http') ? img : base + img) : '';
   const phone = st.phone ? `<a href="tel:${esc(st.phone)}">${esc(st.phone)}</a>` : '';
   const wa = st.whatsapp ? `<a href="https://wa.me/${esc(String(st.whatsapp).replace(/\D/g, ''))}">واتساب</a>` : '';
-  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0f5e6b">
+  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b2a3f"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc || '')}"><link rel="canonical" href="${esc(url)}">${noindex ? '<meta name="robots" content="noindex">' : ''}
 <meta property="og:type" content="${path.startsWith('/products/') ? 'product' : 'website'}"><meta property="og:site_name" content="${esc(NAME)}"><meta property="og:locale" content="ar_DZ"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc || '')}"><meta property="og:url" content="${esc(url)}">${image ? `<meta property="og:image" content="${esc(image)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${esc(image)}">` : ''}
-<link rel="stylesheet" href="/style.css"></head><body><header><a href="/">${esc(NAME)}</a></header><main>${body}</main>
+<link rel="stylesheet" href="/style.css"></head><body><header><div class="hd"><a class="logo" href="/"><i>R</i>${esc(NAME)}</a><small>الدفع عند الاستلام · توصيل لكل الولايات</small></div></header><main>${body}</main>
 <footer><p>التوصيل لكل الولايات · الدفع عند الاستلام</p>${phone || wa ? `<p>للتواصل: ${[phone, wa].filter(Boolean).join(' · ')}</p>` : ''}${st.deliveryPolicy ? `<details><summary>سياسة التوصيل</summary><p>${esc(st.deliveryPolicy)}</p></details>` : ''}${st.exchangePolicy ? `<details><summary>سياسة الاستبدال</summary><p>${esc(st.exchangePolicy)}</p></details>` : ''}</footer>
 <script>window.PAGE=${JSON.stringify({ pixel: PIXEL, ...data }).replace(/</g, '\\u003c')}</script><script src="/app.js" defer></script></body></html>`;
 }
+const IC={cod:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/></svg>',truck:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6h13v10H1zM14 10h4l3 3v3h-7"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>',phone:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>'};
 const pic = (p, i = 0) => p.images?.[i] ? `<img src="${esc(p.images[i])}" alt="${esc(p.name)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>` : (i ? '' : '<div class="noimg">الصورة قريباً</div>');
 
 const app = express();
@@ -107,7 +108,7 @@ app.get('/', async (req, res, next) => {
     const [st, list] = await Promise.all([settings(), liveProducts()]);
     res.send(page(req, st, {
       title: `${NAME} | منتجات عملية بأسعار مناسبة، الدفع عند الاستلام`, desc: 'تسوق منتجات منزلية وأدوات عملية، التوصيل لكل ولايات الجزائر والدفع عند الاستلام.', img: list.find(p => p.images?.[0])?.images[0],
-      body: `<h1>المنتجات المتوفرة</h1><input id="q" type="search" placeholder="ابحث عن منتج" aria-label="بحث"><div class="grid" id="grid">${list.map(p => `<a class="item" href="/products/${esc(p.slug)}" data-name="${esc(p.name)}">${pic(p)}<span>${esc(p.name)}</span><b class="price">${money(p.price)}</b></a>`).join('')}</div><p id="none" hidden>لا توجد نتائج.</p>`,
+      body: `<section class="hero rv" style="border:0"><h1>أدوات وأفكار عملية لبيتك</h1><p>اختر منتجك، اطلبه في دقيقة، وادفع عند الاستلام. نوصّل لكل ولايات الجزائر.</p><div class="chips"><span>الدفع عند الاستلام</span><span>توصيل 58 ولاية</span><span>تأكيد هاتفي للطلب</span></div></section><input id="q" type="search" placeholder="ابحث عن منتج…" aria-label="بحث"><div class="grid" id="grid">${list.map(p => `<a class="item rv" href="/products/${esc(p.slug)}" data-name="${esc(p.name)}"><div class="ph">${pic(p)}</div><div class="in"><span class="nm">${esc(p.name)}</span><div class="row"><b class="price">${money(p.price)}</b><span class="go">اطلب الآن</span></div></div></a>`).join('')}</div><p id="none" hidden>لا توجد نتائج.</p><div class="perks rv"><div>${IC.cod}الدفع عند الاستلام</div><div>${IC.truck}توصيل لكل الولايات</div><div>${IC.phone}نؤكد طلبك هاتفياً</div></div>`,
     }));
   } catch (e) { next(e); }
 });
@@ -125,11 +126,17 @@ app.get('/products/:slug', async (req, res, next) => {
     res.send(page(req, st, {
       title: `${p.name} | ${NAME}`, desc, img: p.images?.[0], path: `/products/${p.slug}`,
       data: { product: { sku: p.sku, price: p.price, name: p.name } },
-      body: `<article class="product">${pic(p)}<h1>${esc(p.name)}</h1><p class="big">${money(p.price)}</p>
-<ul class="trust"><li>الدفع عند الاستلام</li><li>التوصيل لكل الولايات</li><li>نؤكد طلبك هاتفياً</li></ul>
-<a class="btn" data-cta href="#order">اطلب الآن</a>
-${p.images?.length > 1 ? `<div class="gallery">${p.images.slice(1).map((_, i) => pic(p, i + 1)).join('')}</div>` : ''}
-${sec('الوصف', p.description && `<p>${esc(p.description)}</p>`)}${sec('المميزات', ul(p.features))}${sec('طريقة الاستخدام', p.usage && `<p>${esc(p.usage)}</p>`)}${sec('المواصفات', ul(p.specs))}${sec('أسئلة شائعة', faq)}
+      body: `<article class="product"><div class="pcol"><div class="stage">${p.price ? '<span class="badge">الدفع عند الاستلام</span>' : ''}${pic(p)}</div>${p.images?.length > 1 ? `<div class="thumbs">${p.images.map((u, i) => `<button type="button" data-i="${i}" class="${i ? '' : 'on'}" aria-label="صورة ${i + 1}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}</div>
+<div class="info"><h1>${esc(p.name)}</h1><p class="big">${money(p.price)}</p>
+<ul class="trust"><li>${IC.cod}الدفع عند الاستلام</li><li>${IC.truck}التوصيل لكل الولايات</li><li>${IC.phone}نؤكد طلبك هاتفياً</li></ul>
+<a class="btn pulse" data-cta href="#order">اطلب الآن</a>
+${p.description ? `<p class="desc">${esc(p.description)}</p>` : ''}</div>
+<div class="rest">
+${p.features?.length ? `<section class="rv"><h2>لماذا هذا المنتج؟</h2><ul class="feat">${p.features.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` : ''}
+${p.usage ? `<section class="rv"><h2>طريقة الاستخدام</h2><p>${esc(p.usage)}</p></section>` : ''}
+${p.specs?.length ? `<section class="rv"><h2>المواصفات</h2><ul class="specs">${p.specs.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` : ''}
+<section class="rv"><h2>كيف تطلب؟</h2><div class="steps"><div><b>1</b>املأ نموذج الطلب أدناه</div><div><b>2</b>نتصل بك لتأكيد الطلب</div><div><b>3</b>استلم طلبك وادفع عند الاستلام</div></div></section>
+<section class="rv"><h2>أسئلة شائعة</h2>${faq}</section></div>
 <form id="order" novalidate><h2>أكمل طلبك</h2>
 <label>الاسم واللقب<input name="name" required minlength="3" maxlength="60" autocomplete="name"></label>
 <label>رقم الهاتف<input name="phone" type="tel" inputmode="numeric" required maxlength="10" placeholder="05XXXXXXXX" dir="ltr" autocomplete="tel"></label>
@@ -137,7 +144,7 @@ ${sec('الوصف', p.description && `<p>${esc(p.description)}</p>`)}${sec('ال
 <label>البلدية<input name="commune" required maxlength="60"></label>
 <label>العنوان<input name="address" required maxlength="150" autocomplete="street-address"></label>
 <label>الكمية<input name="quantity" type="number" min="1" max="10" value="1" inputmode="numeric" required></label>
-<label>ملاحظات (اختياري)<textarea name="notes" maxlength="300" rows="2"></textarea></label>
+<label>ملاحظة للتوصيل (اختياري)<textarea name="notes" maxlength="300" rows="2"></textarea></label>
 <input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 <p id="total" aria-live="polite"></p><p id="err" role="alert"></p><button class="btn">تأكيد الطلب</button><p class="small">الدفع عند الاستلام، وسنتصل بك لتأكيد الطلب.</p></form></article>
 <div class="sticky"><span>${money(p.price)}</span><a class="btn" data-cta href="#order">اطلب الآن</a></div>`,
