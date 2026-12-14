@@ -101,6 +101,15 @@ const pic = (p, i = 0) => p.images?.[i] ? `<img src="${esc(p.images[i])}" alt="$
 
 const app = express();
 app.disable('x-powered-by');
+app.use((req, res, next) => { // serverless-http hands the body over as a Buffer/string; parse it ourselves
+  const raw = req.body;
+  if (Buffer.isBuffer(raw) || typeof raw === 'string') {
+    const txt = raw.toString('utf8');
+    try { req.body = /json/.test(req.headers['content-type'] || '') && txt ? JSON.parse(txt) : Object.fromEntries(new URLSearchParams(txt)); }
+    catch { return res.status(400).json({ error: 'طلب غير صالح.' }); }
+  }
+  next();
+});
 app.use(express.json({ limit: '4mb' }));
 
 /* ---------- public pages ---------- */
