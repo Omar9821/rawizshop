@@ -164,6 +164,14 @@ app.get('/sitemap.xml', async (req, res, next) => {
     res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${b}/</loc></url>${list.map(p => `<url><loc>${b}/products/${esc(p.slug)}</loc></url>`).join('')}</urlset>`);
   } catch (e) { next(e); }
 });
+app.get('/feed.csv', async (req, res, next) => {
+  try {
+    const b = baseUrl(req), list = await liveProducts(), q = v => '"' + String(v ?? '').replace(/"/g, '""').replace(/\s+/g, ' ') + '"';
+    const abs = u => (u.startsWith('http') ? u : b + u);
+    const rows = list.filter(p => p.images?.[0] && p.price > 0).map(p => [p.sku, p.name, p.description || `${p.name} - الدفع عند الاستلام والتوصيل لكل ولايات الجزائر.`, 'in stock', 'new', `${p.price} DZD`, `${b}/products/${p.slug}`, abs(p.images[0]), NAME, ...(p.images.slice(1, 4).map(abs).join(',') ? [p.images.slice(1, 4).map(abs).join(',')] : [''])].map(q).join(','));
+    res.type('text/csv; charset=utf-8').send('\ufeff' + ['id,title,description,availability,condition,price,link,image_link,brand,additional_image_link', ...rows].join('\n'));
+  } catch (e) { next(e); }
+});
 app.get('/uploads/:n', async (req, res) => {
   const d = await store().get('img:' + req.params.n, { type: 'arrayBuffer' });
   if (!d) return res.sendStatus(404);
