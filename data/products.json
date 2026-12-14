@@ -482,8 +482,8 @@
     "sku": "a43b18a5-a940-4c2b-ada1-1185708694aa",
     "price": 1900,
     "metaProductId": "",
-    "visible": false,
-    "available": false,
+    "visible": true,
+    "available": true,
     "activeForAds": false,
     "images": [
       "/img/car-sunshade-1.jpg",
