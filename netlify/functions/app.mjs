@@ -188,19 +188,6 @@ app.post('/api/track', limit(120), async (req, res) => {
   res.sendStatus(204);
 });
 
-/* ---------- email notification (Resend: RESEND_API_KEY + NOTIFY_EMAIL) ---------- */
-async function notifyEmail(o) {
-  if (!E.RESEND_API_KEY || !E.NOTIFY_EMAIL) return;
-  try {
-    const rows = [['رقم الطلب', o.orderId], ['الاسم', o.name], ['الهاتف', o.phone], ['الولاية', o.wilaya], ['البلدية', o.commune], ['العنوان', o.address], ['المنتج', o.productName], ['الكمية', o.quantity], ['المجموع', o.total + ' دج'], ['ملاحظة', o.notes], ['المصدر', [o.utm_source, o.utm_campaign].filter(Boolean).join(' / ')]].filter(r => r[1] !== '' && r[1] != null);
-    const html = '<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif"><h2>طلب جديد - ' + esc(NAME) + '</h2><table cellpadding="6" style="border-collapse:collapse">' + rows.map(r => '<tr><td style="border:1px solid #ddd;background:#f6f6f6"><b>' + esc(r[0]) + '</b></td><td style="border:1px solid #ddd">' + esc(r[1]) + '</td></tr>').join('') + '</table></div>';
-    await withTimeout(fetch(E.RESEND_URL || 'https://api.resend.com/emails', {
-      method: 'POST', headers: { Authorization: 'Bearer ' + E.RESEND_API_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: E.NOTIFY_FROM || NAME + ' <onboarding@resend.dev>', to: E.NOTIFY_EMAIL.split(',').map(x => x.trim()).filter(Boolean), subject: `طلب جديد ${o.orderId} - ${o.productName} × ${o.quantity} - ${o.total} دج`, html }),
-    }), 4000);
-  } catch (e) { console.error('notifyEmail failed', e?.message); }
-}
-
 app.post('/api/orders', limit(8), async (req, res, next) => {
   try {
     const b = req.body || {}, t = (k, n = 150) => String(b[k] ?? '').trim().slice(0, n), fail = (m, s = 400) => res.status(s).json({ error: m });
@@ -226,7 +213,6 @@ app.post('/api/orders', limit(8), async (req, res, next) => {
     const [fn, ...ln] = order.name.split(/\s+/);
     await Promise.all([
       pushOrder(order),
-      notifyEmail(order),
       capi(req, 'Purchase', order.eventId, p, qty, { ph: [sha('213' + phone.slice(1))], fn: [sha(fn)], ...(ln.length && { ln: [sha(ln.join(' '))] }), country: [sha('dz')] }),
     ]);
     res.json(reply(order));
