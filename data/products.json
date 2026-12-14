@@ -479,11 +479,11 @@
   {
     "slug": "car-sunshade",
     "name": "ستارة شمسية للسيارة",
-    "sku": "car-sunshade",
-    "price": 0,
+    "sku": "a43b18a5-a940-4c2b-ada1-1185708694aa",
+    "price": 1900,
     "metaProductId": "",
-    "visible": false,
-    "available": false,
+    "visible": true,
+    "available": true,
     "activeForAds": false,
     "images": [
       "/img/car-sunshade-1.jpg",
@@ -498,8 +498,10 @@
     ],
     "usage": "ثبّت كؤوس الشفط على الزجاج ثم اسحب الستارة إلى الأسفل بالقدر المطلوب.",
     "specs": [
-      "المقاس: 40×60 سم"
+      "المقاس: 40×60 سم",
+      "السعر: 1900 دج للقطعة، قطعتان بـ 2600 دج"
     ],
-    "faq": []
+    "faq": [],
+    "bundle2": 2600
   }
 ]

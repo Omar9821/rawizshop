@@ -12,7 +12,7 @@ const sq=$('#q');if(sq){const items=[...document.querySelectorAll('#grid .item')
 if(p){track('ViewContent');const f=$('#order');let token=uid()+uid(),started=0,atc=0;
  document.querySelectorAll('[data-cta]').forEach(a=>a.addEventListener('click',()=>{if(!atc){atc=1;track('AddToCart')}}));
  f.addEventListener('focusin',()=>{if(!started){started=1;track('InitiateCheckout')}});
- const total=()=>{const n=Math.max(1,Math.min(10,+f.quantity.value||1));$('#total').textContent=`ملخص الطلب: ${p.name} × ${n}، السعر الإجمالي: ${(p.price*n).toLocaleString('en-US')} دج`};
+ const total=()=>{const n=Math.max(1,Math.min(10,+f.quantity.value||1));$('#total').textContent=`ملخص الطلب: ${p.name} × ${n}، السعر الإجمالي: ${((p.bundle2>0?Math.floor(n/2)*p.bundle2+(n%2)*p.price:p.price*n)).toLocaleString('en-US')} دج`};
  f.oninput=total;total();
  f.onsubmit=async e=>{e.preventDefault();const err=$('#err');err.textContent='';
   const d=Object.fromEntries(new FormData(f));

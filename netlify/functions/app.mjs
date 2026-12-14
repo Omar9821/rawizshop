@@ -22,6 +22,7 @@ const store = () => (E.LOCAL_STORE ? memStore : getStore({ name: 'rawizshop' }))
 const getJ = k => store().get(k, { type: 'json' });
 const setJ = (k, v) => store().set(k, JSON.stringify(v));
 const allProducts = async () => (await getJ('products')) || seed;
+const totalFor = (p, n) => (p.bundle2 > 0 ? Math.floor(n / 2) * p.bundle2 + (n % 2) * p.price : p.price * n);
 const liveProducts = async () => (await allProducts()).filter(p => p.visible && p.available && !/مصعد/.test(p.name));
 
 /* ---------- helpers ---------- */
@@ -49,7 +50,7 @@ async function capi(req, name, eventId, p, qty, userExtra = {}) {
       event_name: name, event_time: Math.floor(Date.now() / 1000), event_id: eventId, action_source: 'website',
       event_source_url: req.headers.referer,
       user_data: { client_ip_address: clientIp(req), client_user_agent: req.headers['user-agent'], fbp: cookie('_fbp'), fbc: cookie('_fbc'), ...userExtra },
-      custom_data: { currency: 'DZD', value: p.price * qty, content_type: 'product', content_ids: [p.sku], contents: [{ id: p.sku, quantity: qty, item_price: p.price }] },
+      custom_data: { currency: 'DZD', value: totalFor(p, qty), content_type: 'product', content_ids: [p.sku], contents: [{ id: p.sku, quantity: qty, item_price: p.price }] },
     }],
     ...(E.META_TEST_EVENT_CODE && { test_event_code: E.META_TEST_EVENT_CODE }),
   };
@@ -125,9 +126,9 @@ app.get('/products/:slug', async (req, res, next) => {
     const desc = (p.description || `${p.name} بسعر ${money(p.price)}، التوصيل لكل الولايات والدفع عند الاستلام.`).slice(0, 200);
     res.send(page(req, st, {
       title: `${p.name} | ${NAME}`, desc, img: p.images?.[0], path: `/products/${p.slug}`,
-      data: { product: { sku: p.sku, price: p.price, name: p.name } },
+      data: { product: { sku: p.sku, price: p.price, name: p.name, bundle2: p.bundle2 || 0 } },
       body: `<article class="product"><div class="pcol"><div class="stage">${p.price ? '<span class="badge">الدفع عند الاستلام</span>' : ''}${pic(p)}</div>${p.images?.length > 1 ? `<div class="thumbs">${p.images.map((u, i) => `<button type="button" data-i="${i}" class="${i ? '' : 'on'}" aria-label="صورة ${i + 1}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}</div>
-<div class="info"><h1>${esc(p.name)}</h1><p class="big">${money(p.price)}</p>
+<div class="info"><h1>${esc(p.name)}</h1><p class="big">${money(p.price)}</p>${p.bundle2 > 0 ? `<p class="deal">عرض: قطعتان بـ ${money(p.bundle2)}</p>` : ''}
 <ul class="trust"><li>${IC.cod}الدفع عند الاستلام</li><li>${IC.truck}التوصيل لكل الولايات</li><li>${IC.phone}نؤكد طلبك هاتفياً</li></ul>
 <a class="btn pulse" data-cta href="#order">اطلب الآن</a>
 ${p.description ? `<p class="desc">${esc(p.description)}</p>` : ''}</div>
@@ -203,7 +204,7 @@ app.post('/api/orders', limit(8), async (req, res, next) => {
     const a = b.attribution || {}, s = (k, n = 300) => String(a[k] ?? '').slice(0, n);
     const order = {
       orderId: id, date: new Date().toISOString(), name: t('name', 60), phone, wilaya: b.wilaya, commune: t('commune', 60), address: t('address'),
-      productName: p.name, sku: p.sku, quantity: qty, unitPrice: p.price, fee: '', total: p.price * qty, status: 'جديد',
+      productName: p.name, sku: p.sku, quantity: qty, unitPrice: p.price, fee: '', total: totalFor(p, qty), status: 'جديد',
       url: s('landing_page_url', 500), utm_source: s('utm_source'), utm_medium: s('utm_medium'), utm_campaign: s('utm_campaign'), utm_content: s('utm_content'),
       fbclid: s('fbclid', 500), eventId: 'purchase_' + id, notes: t('notes', 300), referrer: s('referrer', 500), synced: false,
     };
@@ -280,7 +281,7 @@ function cleanProduct(b, all, original) {
   const faq = (Array.isArray(b.faq) ? b.faq : lines(b.faq).map(l => { const [q, ...a] = l.split('|'); return { q, a: a.join('|') }; })).filter(f => f.q);
   return {
     i, p: {
-      slug: b.slug, name: b.name.trim(), sku: b.sku, price, metaProductId: String(b.metaProductId || ''), catalogStatus: String(b.catalogStatus || ''),
+      slug: b.slug, name: b.name.trim(), sku: b.sku, price, bundle2: Math.max(0, parseInt(b.bundle2) || 0), metaProductId: String(b.metaProductId || ''), catalogStatus: String(b.catalogStatus || ''),
       visible: !!b.visible, available: !!b.available, activeForAds: !!b.activeForAds,
       images: lines(b.images).filter(x => /^\/(img|uploads)\/[\w.-]+$/.test(x)), description: String(b.description || ''), features: lines(b.features),
       usage: String(b.usage || ''), specs: lines(b.specs), faq,

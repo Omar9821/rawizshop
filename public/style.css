@@ -51,3 +51,4 @@ input,select,textarea{display:block;width:100%;padding:13px 14px;font:inherit;fo
 .js .rv{opacity:0;transform:translateY(16px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 @media(min-width:860px){.pcol{grid-column:1;grid-row:1/span 3}.info,.rest,.product form{grid-column:2}.product form{margin:0}.rest section:first-child{margin-top:0}}
+.deal{display:inline-block;background:#fff3e0;color:#b45309;border:1px dashed #f59e0b;border-radius:99px;padding:3px 14px;font-weight:800;margin:0 0 8px}
