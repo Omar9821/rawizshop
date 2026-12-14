@@ -3,7 +3,7 @@
     "slug": "black-glass-cover",
     "name": "الغطاء الزجاجي الأسود",
     "sku": "lg3j5lhujc",
-    "price": 2000,
+    "price": 1900,
     "metaProductId": "29447039444985019",
     "visible": true,
     "available": true,
@@ -16,9 +16,11 @@
     "features": [],
     "usage": "",
     "specs": [
-      "المقاس: 125 × 45 سم"
+      "المقاس: 125 × 45 سم",
+      "السعر: 1900 دج للقطعة، قطعتان بـ 2600 دج"
     ],
-    "faq": []
+    "faq": [],
+    "bundle2": 2600
   },
   {
     "slug": "wheels",
