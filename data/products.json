@@ -8,7 +8,10 @@
     "visible": true,
     "available": true,
     "activeForAds": false,
-    "images": [],
+    "images": [
+      "/img/black-glass-cover-1.jpg",
+      "/img/black-glass-cover-2.jpg"
+    ],
     "description": "الغطاء الزجاجي الأسود بمقاس 125 × 45 سم.",
     "features": [],
     "usage": "",
@@ -482,8 +485,8 @@
     "sku": "a43b18a5-a940-4c2b-ada1-1185708694aa",
     "price": 1900,
     "metaProductId": "",
-    "visible": true,
-    "available": true,
+    "visible": false,
+    "available": false,
     "activeForAds": false,
     "images": [
       "/img/car-sunshade-1.jpg",
