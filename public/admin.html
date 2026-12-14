@@ -1,0 +1,46 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>لوحة التحكم | Rawizshop</title><link rel="stylesheet" href="/style.css">
+<style>nav{display:flex;gap:8px;flex-wrap:wrap}nav .btn{width:auto;flex:1;margin:8px 0;padding:10px}.row{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0}.row summary{font-weight:700}.tools{display:flex;gap:8px;flex-wrap:wrap}.tools .btn{width:auto;padding:10px 14px;margin:6px 0}.ghost{background:#fff;color:var(--teal);border:2px solid var(--teal)}.danger{background:#b91c1c}textarea{min-height:80px}.chk{display:flex;align-items:center;gap:8px}.chk input{width:auto;margin:0}#msg{font-weight:700;color:var(--teal)}</style></head><body>
+<header><a href="/admin.html">لوحة التحكم</a></header><main>
+<form id="login"><label>المستخدم<select name="user"><option value="admin">مدير</option><option value="staff">موظف (الطلبات فقط)</option></select></label><label>كلمة المرور<input name="password" type="password" autocomplete="current-password"></label><button class="btn">دخول</button></form>
+<nav hidden><button class="btn" id="bo">الطلبات</button><button class="btn" id="bp">المنتجات</button><button class="btn" id="bs">الإعدادات</button></nav>
+<p id="msg" role="status"></p><div id="view"></div></main>
+<script>
+const $=s=>document.querySelector(s),V=()=>$('#view');
+const el=(t,x,p=V(),c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;p.append(e);return e};
+const say=m=>{$('#msg').textContent=m};
+const api=async(u,b)=>{const r=await fetch('/admin/api/'+u,b&&{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});let d={};try{d=await r.json()}catch{}if(!r.ok){say(d.error||'خطأ');throw d}return d};
+let role;
+const start=r=>{role=r;$('#login').hidden=true;$('nav').hidden=false;$('#bp').hidden=$('#bs').hidden=r!=='admin';orders()};
+async function orders(){V().textContent='';say('');const d=await api('orders');
+ const t=el('div','',V(),'tools');const rs=el('button','مزامنة الطلبات مع Google Sheets',t,'btn ghost');rs.onclick=async()=>{const r=await api('resync',{});say(`تمت المزامنة: ${r.done}، فشلت: ${r.failed}`);orders()};
+ if(!d.orders.length)el('p','لا توجد طلبات بعد.');
+ d.orders.forEach(o=>{const c=el('details','',V(),'row');el('summary',`${o.orderId} | ${o.name} | ${o.productName} × ${o.quantity} | ${o.status}${o.synced?'':' | لم يُرسل إلى Sheets'}`,c);
+  [`التاريخ: ${new Date(o.date).toLocaleString('ar-DZ')}`,`الهاتف: ${o.phone}`,`العنوان: ${o.wilaya}، ${o.commune}، ${o.address}`,`SKU: ${o.sku} | الإجمالي: ${o.total} دج`,`المصدر: ${o.utm_source||'-'} / ${o.utm_campaign||'-'} / ${o.utm_content||'-'}`,`الملاحظات: ${o.notes||'-'}`].forEach(x=>el('p',x,c));
+  const s=el('select','',c);['جديد','مؤكد','ملغى','مكتمل'].forEach(x=>el('option',x,s));s.value=o.status;s.onchange=async()=>{const r=await api('status',{id:o.orderId,status:s.value});say(r.sheet?'تم تحديث الحالة':'تم التحديث، ولم تتحدث ورقة Sheets')}})}
+async function products(){V().textContent='';say('');const all=await api('products');const t=el('div','',V(),'tools');
+ el('button','إضافة منتج',t,'btn').onclick=()=>edit({visible:false,available:true});
+ el('button','استيراد JSON',t,'btn ghost').onclick=imp;
+ el('button','تصدير روابط المنتجات (CSV)',t,'btn ghost').onclick=()=>{const b=location.origin;const rows=[['الاسم','SKU','السعر','الرابط','ظاهر']].concat(all.map(p=>[p.name,p.sku,p.price,`${b}/products/${p.slug}`,p.visible&&p.available?'نعم':'لا']));const csv='﻿'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='rawizshop-product-links.csv';a.click()};
+ all.forEach(p=>{const b=el('button',`${p.name} | ${p.price} دج | ${p.visible&&p.available?'معروض':'غير معروض'}${p.images?.length?'':' | بلا صورة'}`,V(),'btn ghost');b.onclick=()=>edit(p)})}
+const F=[['name','الاسم'],['price','السعر (دج)'],['sku','SKU (رقم الكتالوج)'],['metaProductId','Meta Product ID'],['slug','رابط الصفحة (حروف لاتينية صغيرة وأرقام وشرطات)'],['images','الصور (سطر لكل صورة، الأولى هي الرئيسية)'],['description','الوصف'],['features','المميزات (سطر لكل ميزة)'],['usage','طريقة الاستخدام'],['specs','المواصفات (سطر لكل مواصفة)'],['faq','أسئلة شائعة (سؤال|جواب في كل سطر)']];
+const AREA=['images','description','features','usage','specs','faq'];
+function edit(p){V().textContent='';const f=el('form');
+ F.forEach(([k,t])=>{const l=el('label',t,f),i=el(AREA.includes(k)?'textarea':'input','',l);i.name=k;i.value=k==='faq'?(p.faq||[]).map(x=>x.q+'|'+x.a).join('\n'):Array.isArray(p[k])?p[k].join('\n'):(p[k]??'')});
+ const file=el('input','',el('label','إضافة صورة جديدة',f));file.type='file';file.accept='image/jpeg,image/png,image/webp';
+ [['visible','ظاهر في الموقع'],['available','متوفر للبيع'],['activeForAds','مؤهل للإعلانات']].forEach(([k,t])=>{const l=el('label','',f,'chk'),i=el('input','',l);i.type='checkbox';i.name=k;i.checked=!!p[k];el('span',t,l)});
+ const s=el('select','',el('label','حالة الربط مع الكتالوغ (يدوية)',f));s.name='catalogStatus';['لم يتم التحقق','مطابق','غير مطابق'].forEach(x=>el('option',x,s));s.value=p.catalogStatus||'لم يتم التحقق';
+ el('button','حفظ',f,'btn');const back=el('button','رجوع',f,'btn ghost');back.type='button';back.onclick=products;
+ if(p.sku){const x=el('button','حذف المنتج',f,'btn danger');x.type='button';let sure;x.onclick=async()=>{if(!sure){sure=1;x.textContent='اضغط مرة أخرى لتأكيد الحذف';return}await api('delete',{sku:p.sku});await products();say('تم حذف المنتج')}}
+ f.onsubmit=async e=>{e.preventDefault();const fd=new FormData(f),product={};for(const[k,v]of fd.entries())product[k]=v;['visible','available','activeForAds'].forEach(k=>product[k]=f.elements[k].checked);
+  let image;if(file.files[0])image=await new Promise(ok=>{const r=new FileReader;r.onload=()=>ok(r.result);r.readAsDataURL(file.files[0])});
+  const d=await api('products',{original:p.sku,product,image});await products();say(d.sheet?'تم الحفظ':'تم الحفظ في الموقع (ورقة Products لم تتحدث بعد)')}}
+function imp(){V().textContent='';const f=el('form');el('p','الصق مصفوفة JSON لمنتجات بنفس حقول المنتج (name, sku, slug, price, visible, available, images...). المنتج الموجود بنفس SKU يُحدَّث.',f);
+ const t=el('textarea','',f);t.style.minHeight='220px';t.dir='ltr';el('button','استيراد',f,'btn');const b=el('button','رجوع',f,'btn ghost');b.type='button';b.onclick=products;
+ f.onsubmit=async e=>{e.preventDefault();let arr;try{arr=JSON.parse(t.value)}catch{say('JSON غير صالح');return}const r=await api('import',{products:arr});say(`أضيف ${r.added}، حُدِّث ${r.updated}${r.errors.length?'، أخطاء: '+r.errors.join(' ; '):''}`)}}
+async function settings(){V().textContent='';say('');const s=await api('settings'),f=el('form');
+ [['phone','هاتف المتجر'],['whatsapp','رقم واتساب (بصيغة دولية، مثال 213550000000)'],['deliveryPolicy','سياسة التوصيل'],['exchangePolicy','سياسة الاستبدال']].forEach(([k,t])=>{const l=el('label',t,f),i=el(k.endsWith('Policy')?'textarea':'input','',l);i.name=k;i.value=s[k]||''});
+ el('button','حفظ الإعدادات',f,'btn');f.onsubmit=async e=>{e.preventDefault();await api('settings',Object.fromEntries(new FormData(f)));say('تم الحفظ')}}
+$('#login').onsubmit=async e=>{e.preventDefault();try{start((await api('login',Object.fromEntries(new FormData(e.target)))).role)}catch{}};
+$('#bo').onclick=orders;$('#bp').onclick=products;$('#bs').onclick=settings;
+api('me').then(d=>{say('');start(d.role)}).catch(()=>say(''));
+</script></body></html>

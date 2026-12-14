@@ -1,0 +1,441 @@
+[
+ {
+  "slug": "black-glass-cover",
+  "name": "الغطاء الزجاجي الأسود",
+  "sku": "lg3j5lhujc",
+  "price": 2000,
+  "metaProductId": "29447039444985019",
+  "visible": true,
+  "available": true,
+  "activeForAds": false,
+  "images": [],
+  "description": "",
+  "features": [],
+  "usage": "",
+  "specs": [],
+  "faq": []
+ },
+ {
+  "slug": "wheels",
+  "name": "عجلات",
+  "sku": "00hysox516",
+  "price": 1200,
+  "metaProductId": "29387095087564428",
+  "visible": true,
+  "available": true,
+  "activeForAds": false,
+  "images": [
+   "/img/wheels-1.jpg"
+  ],
+  "description": "عجلات ذاتية اللصق، في كل قطعة ثلاث كرات معدنية تدور في كل الاتجاهات، تُلصق أسفل قطع الأثاث لتسهيل تحريكها وتقليل عناء جرّها.",
+  "features": [
+   "كرات معدنية تدور في كل الاتجاهات",
+   "قاعدة لاصقة مع ثقوب للتثبيت الإضافي بمسامير",
+   "تناسب الخزانات والطاولات وقطع الأثاث المنزلية"
+  ],
+  "usage": "نظّف السطح السفلي لقطعة الأثاث وجفّفه جيداً، ثم ألصق العجلات في الأركان وثبّتها بالضغط. يمكن إضافة مسامير في الثقوب لمزيد من الثبات.",
+  "specs": [],
+  "faq": []
+ },
+ {
+  "slug": "convertible-shawl",
+  "name": "شال المتحول",
+  "sku": "c43e4334-5ee8-4db0-ad33-fc9f4205633c",
+  "price": 2900,
+  "metaProductId": "28842627048690873",
+  "visible": true,
+  "available": true,
+  "activeForAds": false,
+  "images": [
+   "/img/convertible-shawl-1.png",
+   "/img/convertible-shawl-2.webp",
+   "/img/convertible-shawl-3.jpg"
+  ],
+  "description": "شال كبير بنقشة المربعات، مزوّد بفتحتين للذراعين يتيح لك ارتداءه كشال أو كبونشو بحسب الحاجة. متوفر بألوان تظهر في الصور.",
+  "features": [
+   "يُرتدى كشال أو كبونشو بفتحتين للذراعين",
+   "نقشة مربعات بألوان متناسقة",
+   "مقاس كبير يغطي الكتفين والظهر"
+  ],
+  "usage": "افرد الشال وأدخل الذراعين من الفتحتين لارتدائه كبونشو، أو لُفّه على الكتفين كشال عادي.",
+  "specs": [],
+  "faq": []
+ },
+ {
+  "slug": "sensor-lamp-holder",
+  "name": "حامل المصباح مع المستشعر",
+  "sku": "94c7ad32-fa9f-4fa6-bdd5-5283b717a31c",
+  "price": 1950,
+  "metaProductId": "25598044036458294",
+  "visible": false,
+  "available": false,
+  "activeForAds": false,
+  "images": [],
+  "description": "",
+  "features": [],
+  "usage": "",
+  "specs": [],
+  "faq": []
+ },
+ {
+  "slug": "solar-bell",
+  "name": "جرس ضوئي 300 متر",
+  "sku": "6302f902-463c-4082-bc08-8314845a1bf3",
+  "price": 2900,
+  "metaProductId": "26883139978028799",
+  "visible": true,
+  "available": true,
+  "activeForAds": false,
+  "images": [
+   "/img/solar-bell-1.webp",
+   "/img/solar-bell-2.webp"
+  ],
+  "description": "جرس باب لاسلكي بوحدة رنين داخلية وزر خارجي، مع حلقة ضوئية ملونة. يعمل ببطاريات، ولا يحتاج إلى أسلاك أو تمديدات.",
+  "features": [
+   "لاسلكي بلا أسلاك",
+   "حلقة ضوئية ملونة على وحدة الرنين",
+   "60 نغمة للاختيار منها",
+   "خاصية الذاكرة لحفظ النغمة المختارة"
+  ],
+  "usage": "ضع البطاريات في الزر ووحدة الرنين، ثبّت الزر عند الباب، وضع الوحدة الداخلية في مكان قريب، ثم اختر النغمة والصوت المناسبين.",
+  "specs": [
+   "جرس لاسلكي يعمل بالبطاريات",
+   "المدى حتى 300 متر (حسب المورد في مكان مفتوح)",
+   "60 نغمة",
+   "شدة الصوت أقل من 90 ديسيبل (حسب المورد)"
+  ],
+  "faq": []
+ },
+ {
+  "slug": "kids-microscope-1200x",
+  "name": "طقم ميكروسكوب تعليمي للأطفال 1200x",
+  "sku": "234a9dae-0bfb-4bcc-a4c8-1eede4b3acdd",
+  "price": 4500,
+  "metaProductId": "25049352838097134",
+  "visible": false,
+  "available": false,
+  "activeForAds": false,
+  "images": [],
+  "description": "",
+  "features": [],
+  "usage": "",
+  "specs": [],
+  "faq": []
+ },
+ {
+  "slug": "precision-pen",
+  "name": "القلم الدقيق",
+  "sku": "173966a4-c5d7-4827-a4a1-8f7e7b9f3c4e",
+  "price": 1250,
+  "metaProductId": "25950382061326710",
+  "visible": true,
+  "available": true,
+  "activeForAds": false,
+  "images": [
+   "/img/precision-pen-1.png"
+  ],
+  "description": "طقم من أربعة أقلام ماركر برأس إبرة طويل، مصمم للوصول إلى الثقوب العميقة والأماكن الضيقة التي لا يصل إليها القلم العادي.",
+  "features": [
+   "أربعة ألوان: أسود، أزرق، أحمر، أخضر",
+   "رأس طويل ودقيق بطول 20 ملم",
+   "مناسب للتعليم داخل الفتحات والثقوب العميقة"
+  ],
+  "usage": "انزع الغطاء، أدخل الرأس الطويل في الثقب أو الفتحة المطلوبة وضع علامتك، ثم أعد الغطاء بعد الاستعمال.",
+  "specs": [
+   "طقم من 4 ألوان: أسود، أزرق، أحمر، أخضر",
+   "طول الرأس الدقيق 20 ملم",
+   "الطول الإجمالي للقلم 140 ملم"
+  ],
+  "faq": []
+ },
+ {
+  "slug": "air-conditioner-cover",
+  "name": "غطاء المكيف",
+  "sku": "5ac646e2-9825-4d84-a257-4e7625737401",
+  "price": 1500,
+  "metaProductId": "28139178469021804",
+  "visible": true,
+  "available": true,
+  "activeForAds": false,
+  "images": [
+   "/img/air-conditioner-cover-1.png"
+  ],
+  "description": "غطاء لحماية الوحدة الخارجية للمكيف من الشمس والمطر والغبار، بطبقة عازلة وسطح عاكس للأشعة، ويُثبَّت بحزامين قابلين للتعديل.",
+  "features": [
+   "طبقة عاكسة تقلل تأثير أشعة الشمس المباشرة",
+   "يحمي الوحدة من المطر والغبار",
+   "حزامان قابلان للتعديل لتثبيت محكم",
+   "تركيب سهل بلا أدوات حسب المورد"
+  ],
+  "usage": "ضع الغطاء فوق الوحدة الخارجية، ومرّر الحزامين وشدّهما حتى يثبت الغطاء، مع ترك فتحة تدفق الهواء غير مغطاة.",
+  "specs": [],
+  "faq": []
+ },
+ {
+  "slug": "hinge-plates",
+  "name": "صفائح المفصلات",
+  "sku": "9aa43c35-29d0-4ccb-b954-2317c985add7",
+  "price": 1100,
+  "metaProductId": "27141878105512346",
+  "visible": true,
+  "available": true,
+  "activeForAds": false,
+  "images": [],
+  "description": "صفائح معدنية لإصلاح مكان مفصلة الأثاث عندما يتلف الخشب حول المسامير، وتعيد تثبيت المفصلة في مكانها دون استبدال الباب.",
+  "features": [
+   "صفائح معدنية بثقوب للمسامير",
+   "تناسب المفصلات المخبّأة في خزائن الأثاث",
+   "تأتي مع مسامير للتثبيت حسب صور المورد"
+  ],
+  "usage": "ثبّت الصفيحة على الخشب التالف بالمسامير، ثم ركّب المفصلة عليها وأعد الباب إلى مكانه.",
+  "specs": [],
+  "faq": []
+ },
+ {
+  "slug": "hair-incense-burner",
+  "name": "مبخرة الشعر الإلكترونية",
+  "sku": "80fbdeca-369d-4e55-beb0-88d19d3f2756",
+  "price": 3400,
+  "metaProductId": "25055960550770294",
+  "visible": true,
+  "available": true,
+  "activeForAds": false,
+  "images": [],
+  "description": "مبخرة إلكترونية محمولة لتبخير الشعر بالبخور، تعمل بالكهرباء بدل الفحم فلا حاجة إلى نار.",
+  "features": [],
+  "usage": "",
+  "specs": [],
+  "faq": []
+ },
+ {
+  "slug": "kids-microscope",
+  "name": "ميكروسكوب الأطفال",
+  "sku": "2340b2ea-92d7-4040-a825-c569986b985a",
+  "price": 4200,
+  "metaProductId": "26456831213921429",
+  "visible": false,
+  "available": false,
+  "activeForAds": false,
+  "images": [],
+  "description": "",
+  "features": [],
+  "usage": "",
+  "specs": [],
+  "faq": []
+ },
+ {
+  "slug": "portable-microscope",
+  "name": "مجهر محمول زرم200",
+  "sku": "8bf4e354-97ae-423a-94fb-f213179add94",
+  "price": 2950,
+  "metaProductId": "27642766688665697",
+  "visible": false,
+  "available": false,
+  "activeForAds": false,
+  "images": [],
+  "description": "",
+  "features": [],
+  "usage": "",
+  "specs": [],
+  "faq": []
+ },
+ {
+  "slug": "reciprocating-saw",
+  "name": "ملحق منشار كهربائي للمثقاب",
+  "sku": "d5a9afac-b158-415a-9f49-b2d5c9fda623",
+  "price": 1450,
+  "metaProductId": "28064654029801451",
+  "visible": true,
+  "available": true,
+  "activeForAds": false,
+  "images": [
+   "/img/reciprocating-saw-1.jpg"
+  ],
+  "description": "ملحق ينقل حركة المثقاب الكهربائي إلى شفرة منشار ترددية، فيتحول المثقاب إلى منشار لقطع الخشب والبلاستيك. يأتي مع شفرتين إضافيتين حسب الصورة.",
+  "features": [
+   "يُركَّب على مثقاب كهربائي",
+   "مقبض للإمساك بثبات",
+   "شفرات إضافية مرفقة"
+  ],
+  "usage": "ثبّت الملحق في ظرف المثقاب، ركّب الشفرة، وأمسك المقبض جيداً ثم شغّل المثقاب. استعمل نظارات واقية.",
+  "specs": [],
+  "faq": []
+ },
+ {
+  "slug": "sports-tape",
+  "name": "الشريط الرياضي العلاجي ذاتي الالتصاق 5 متر",
+  "sku": "0d19a567-2db8-40d8-9355-86a3754e908e",
+  "price": 1500,
+  "metaProductId": "26515856504730868",
+  "visible": true,
+  "available": true,
+  "activeForAds": false,
+  "images": [],
+  "description": "شريط رياضي ذاتي الالتصاق بطول 5 متر، يُقص بالطول المطلوب ويُستعمل في الأنشطة الرياضية.",
+  "features": [],
+  "usage": "",
+  "specs": [
+   "الطول: 5 متر",
+   "ذاتي الالتصاق"
+  ],
+  "faq": []
+ },
+ {
+  "slug": "pearl-necklace",
+  "name": "طاقم قلادة + اللؤلؤة",
+  "sku": "4fe286f9-c1c5-43a0-8fad-c9d2b829316d",
+  "price": 2900,
+  "metaProductId": "33109368412012347",
+  "visible": true,
+  "available": true,
+  "activeForAds": false,
+  "images": [],
+  "description": "",
+  "features": [],
+  "usage": "",
+  "specs": [],
+  "faq": []
+ },
+ {
+  "slug": "traditional-shawl",
+  "name": "شال تقليدي",
+  "sku": "01c59fb9-9adf-4811-949d-838685dffcf4",
+  "price": 3800,
+  "metaProductId": "25950497964617706",
+  "visible": false,
+  "available": false,
+  "activeForAds": false,
+  "images": [],
+  "description": "",
+  "features": [],
+  "usage": "",
+  "specs": [],
+  "faq": []
+ },
+ {
+  "slug": "spiderman-glove",
+  "name": "قفاز سبايدرمان",
+  "sku": "e2374993-13a2-4a8c-95ac-f0d9c55503ca",
+  "price": 1790,
+  "metaProductId": "25705178632434310",
+  "visible": true,
+  "available": true,
+  "activeForAds": false,
+  "images": [
+   "/img/spiderman-glove-1.webp"
+  ],
+  "description": "قفاز بشكل شبكة العنكبوت مع قاذف يُثبَّت على المعصم، يطلق سهمين بأطراف ماصة على شكل شبكة. لعبة للأطفال للتسلية.",
+  "features": [],
+  "usage": "ألبس القفاز وثبّت القاذف على المعصم، ضع السهم وأطلقه نحو سطح أملس. للاستعمال تحت إشراف الكبار، ولا يوجّه نحو الوجه.",
+  "specs": [
+   "القفاز: 22 × 13 سم",
+   "القاذف: 15 × 7.2 × 4.5 سم",
+   "السهم: 10 سم، والعدد سهمان"
+  ],
+  "faq": []
+ },
+ {
+  "slug": "smart-doorbell",
+  "name": "جرس باب ذكي لاسلكي",
+  "sku": "cf314ee6-6fb2-49d3-91a4-4ac10cf5ba0b",
+  "price": 3900,
+  "metaProductId": "26091101887149652",
+  "visible": true,
+  "available": true,
+  "activeForAds": false,
+  "images": [
+   "/img/smart-doorbell-1.jpg"
+  ],
+  "description": "جرس باب بكاميرا عالية الوضوح (HD) يتصل بالواي فاي، يعرض لك زائر الباب على الهاتف، ومعه وحدة رنين داخلية.",
+  "features": [
+   "كاميرا HD عند الباب",
+   "اتصال بالواي فاي ومشاهدة على الهاتف",
+   "وحدة رنين داخلية مرفقة"
+  ],
+  "usage": "ثبّت وحدة الباب، اربطها بتطبيق الهاتف عبر الواي فاي، وضع وحدة الرنين داخل المنزل.",
+  "specs": [],
+  "faq": []
+ },
+ {
+  "slug": "smart-doorbell-2",
+  "name": "جرس باب ذكي لاسلكي",
+  "sku": "xt1ljstjs2",
+  "price": 3900,
+  "metaProductId": "24865048626505939",
+  "visible": true,
+  "available": true,
+  "activeForAds": false,
+  "images": [
+   "/img/smart-doorbell-2-1.jpg"
+  ],
+  "description": "جرس باب بكاميرا عالية الوضوح (HD) يتصل بالواي فاي، يعرض لك زائر الباب على الهاتف، ومعه وحدة رنين داخلية.",
+  "features": [
+   "كاميرا HD عند الباب",
+   "اتصال بالواي فاي ومشاهدة على الهاتف",
+   "وحدة رنين داخلية مرفقة"
+  ],
+  "usage": "ثبّت وحدة الباب، اربطها بتطبيق الهاتف عبر الواي فاي، وضع وحدة الرنين داخل المنزل.",
+  "specs": [],
+  "faq": []
+ },
+ {
+  "slug": "3d-pen",
+  "name": "قلم الطباعة ثلاثية الأبعاد الاحترافي",
+  "sku": "e74c4a92-7a6c-4582-b3dd-6be14718321f",
+  "price": 3200,
+  "metaProductId": "25378903715070400",
+  "visible": true,
+  "available": true,
+  "activeForAds": false,
+  "images": [
+   "/img/3d-pen-1.webp"
+  ],
+  "description": "قلم ثلاثي الأبعاد للرسم والتشكيل بالخيوط البلاستيكية، يأتي مع خيوط ملونة كما في الصورة، وشاشة لعرض الحرارة والسرعة.",
+  "features": [
+   "يعمل بخيوط ABS وPLA",
+   "يأتي مع خيوط ملونة",
+   "للرسم والأعمال اليدوية"
+  ],
+  "usage": "وصّل القلم بالكهرباء، انتظر وصول الحرارة، أدخل الخيط ثم ارسم. الفوهة ساخنة، فاستعمله بحذر وبإشراف الكبار مع الأطفال.",
+  "specs": [
+   "فوهة 0.7 ملم",
+   "خيط بقطر 1.75 ملم",
+   "محول 100-240 فولت (12 فولت 2 أمبير)"
+  ],
+  "faq": []
+ },
+ {
+  "slug": "wireless-bell",
+  "name": "الجرس اللاسلكي",
+  "sku": "1f2b96a4-d53c-4dac-93f9-00d193b41544",
+  "price": 1750,
+  "metaProductId": "32847141638266554",
+  "visible": true,
+  "available": true,
+  "activeForAds": false,
+  "images": [],
+  "description": "",
+  "features": [],
+  "usage": "",
+  "specs": [],
+  "faq": []
+ },
+ {
+  "slug": "bite-toy",
+  "name": "لعبة العضّ المسلية",
+  "sku": "0d66a3bb-8359-4a5f-9ed7-7da5995c647b",
+  "price": 1950,
+  "metaProductId": "33430798009838814",
+  "visible": true,
+  "available": true,
+  "activeForAds": false,
+  "images": [
+   "/img/bite-toy-1.webp"
+  ],
+  "description": "لعبة عضّ مسلية للأطفال والعائلة بشخصية زرقاء بفم مفتوح وأسنان.",
+  "features": [],
+  "usage": "",
+  "specs": [],
+  "faq": []
+ }
+]

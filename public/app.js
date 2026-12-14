@@ -1,0 +1,31 @@
+(()=>{const P=window.PAGE||{},pixel=P.pixel,p=P.product,$=s=>document.querySelector(s),q=new URLSearchParams(location.search);
+const get=k=>{try{return JSON.parse(sessionStorage.getItem(k))}catch{return null}},set=(k,v)=>{try{sessionStorage.setItem(k,JSON.stringify(v))}catch{}};
+const keys=['fbclid','utm_source','utm_medium','utm_campaign','utm_content'];let at=get('att');
+if(!at||keys.some(k=>q.get(k))){at={landing_page_url:location.href,referrer:document.referrer};keys.forEach(k=>at[k]=q.get(k)||'');set('att',at)}
+if(q.get('fbclid')&&!/(?:^|; )_fbc=/.test(document.cookie))document.cookie=`_fbc=fb.1.${Date.now()}.${q.get('fbclid')};path=/;max-age=7776000;SameSite=Lax`;
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init',pixel);fbq('track','PageView');
+const uid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,14);
+const track=e=>{const id=uid();fbq('track',e,{content_ids:[p.sku],content_type:'product',value:p.price,currency:'DZD'},{eventID:id});fetch('/api/track',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({event:e,eventId:id,sku:p.sku}),keepalive:true}).catch(()=>{})};
+// home search
+const sq=$('#q');if(sq){const items=[...document.querySelectorAll('#grid .item')];sq.oninput=()=>{const v=sq.value.trim().toLowerCase();let n=0;items.forEach(i=>{const m=!v||i.dataset.name.toLowerCase().includes(v);i.hidden=!m;n+=m});$('#none').hidden=n>0}}
+if(p){track('ViewContent');const f=$('#order');let token=uid()+uid(),started=0,atc=0;
+ document.querySelectorAll('[data-cta]').forEach(a=>a.addEventListener('click',()=>{if(!atc){atc=1;track('AddToCart')}}));
+ f.addEventListener('focusin',()=>{if(!started){started=1;track('InitiateCheckout')}});
+ const total=()=>{const n=Math.max(1,Math.min(10,+f.quantity.value||1));$('#total').textContent=`ملخص الطلب: ${p.name} × ${n}، السعر الإجمالي: ${(p.price*n).toLocaleString('en-US')} دج`};
+ f.oninput=total;total();
+ f.onsubmit=async e=>{e.preventDefault();const err=$('#err');err.textContent='';
+  const d=Object.fromEntries(new FormData(f));
+  if(!/^0[5-7]\d{8}$/.test(d.phone)){err.textContent='رقم الهاتف غير صحيح (مثال: 0550000000)';return}
+  if(!f.checkValidity()){f.reportValidity();return}
+  const btn=f.querySelector('button');btn.disabled=true;btn.textContent='جارٍ إرسال الطلب...';
+  try{const r=await fetch('/api/orders',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...d,sku:p.sku,token,attribution:at})}),j=await r.json();
+   if(!r.ok)throw Error(j.error);set('order',j);location.href='/merci'}
+  catch(x){err.textContent=x.message||'تعذر الاتصال، أعد المحاولة.';btn.disabled=false;btn.textContent='تأكيد الطلب'}}}
+const o=get('order'),t=$('#thanks');
+if(t&&o){t.textContent='';const h=document.createElement('h1');h.textContent='تم تسجيل طلبك';t.append(h);
+ [`رقم الطلب: ${o.orderId}`,`${o.product} × ${o.quantity}`,`السعر الإجمالي: ${Number(o.total).toLocaleString('en-US')} دج`,'سنتصل بك أو نراسلك عبر واتساب لتأكيد الطلب. الدفع عند الاستلام.'].forEach(s=>{const e=document.createElement('p');e.textContent=s;t.append(e)});
+ const a=document.createElement('a');a.className='btn';a.href='/';a.textContent='العودة للمتجر';t.append(a);
+ const key='sent_'+o.orderId;let sent=false;try{sent=localStorage.getItem(key)}catch{}
+ if(!sent&&!o.replay){fbq('track','Purchase',{content_ids:[o.sku],content_type:'product',contents:[{id:o.sku,quantity:o.quantity,item_price:o.unitPrice}],value:o.total,currency:'DZD'},{eventID:o.eventId});try{localStorage.setItem(key,'1')}catch{}}}
+})();
