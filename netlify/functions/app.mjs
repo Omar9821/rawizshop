@@ -18,7 +18,7 @@ const memStore = {
   async set(k, v) { mem.set(k, v); },
   async list(o) { return { blobs: [...mem.keys()].filter(k => k.startsWith(o?.prefix || '')).map(key => ({ key })) }; },
 };
-const store = () => (E.LOCAL_STORE ? memStore : getStore({ name: 'rawizshop', consistency: 'strong' }));
+const store = () => (E.LOCAL_STORE ? memStore : getStore({ name: 'rawizshop' }));
 const getJ = k => store().get(k, { type: 'json' });
 const setJ = (k, v) => store().set(k, JSON.stringify(v));
 const allProducts = async () => (await getJ('products')) || seed;
