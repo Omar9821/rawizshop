@@ -14,14 +14,21 @@ if(p){track('ViewContent');const f=$('#order');let token=uid()+uid(),started=0,a
  f.addEventListener('focusin',()=>{if(!started){started=1;track('InitiateCheckout')}});
  const total=()=>{const n=Math.max(1,Math.min(10,+f.quantity.value||1));$('#total').textContent=`ملخص الطلب: ${p.name} × ${n}، السعر الإجمالي: ${((p.bundle2>0?Math.floor(n/2)*p.bundle2+(n%2)*p.price:p.price*n)).toLocaleString('en-US')} دج`};
  f.oninput=total;total();
+ let sentL='',done=0;
+ const lead=fin=>{if(done)return;const d=Object.fromEntries(new FormData(f));if(!/^0[5-7]\d{8}$/.test(d.phone||'')||(d.name||'').trim().length<3)return;
+  const k=JSON.stringify([d.name,d.phone,d.wilaya,d.commune,d.address,d.color,d.quantity,fin?1:0]);if(k===sentL)return;sentL=k;
+  const body=JSON.stringify({...d,sku:p.sku,token,attribution:at,final:fin?1:0});
+  try{if(fin&&navigator.sendBeacon){navigator.sendBeacon('/api/leads',new Blob([body],{type:'application/json'}))}else fetch('/api/leads',{method:'POST',headers:{'content-type':'application/json'},body,keepalive:true}).catch(()=>{})}catch{}};
+ let lt;f.addEventListener('input',()=>{clearTimeout(lt);lt=setTimeout(()=>lead(0),4000)});f.addEventListener('change',()=>{clearTimeout(lt);lt=setTimeout(()=>lead(0),1500)});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')lead(1)});addEventListener('pagehide',()=>lead(1));
  f.onsubmit=async e=>{e.preventDefault();const err=$('#err');err.textContent='';
   const d=Object.fromEntries(new FormData(f));
   if(!/^0[5-7]\d{8}$/.test(d.phone)){err.textContent='رقم الهاتف غير صحيح (مثال: 0550000000)';return}
   if(!f.checkValidity()){f.reportValidity();return}
-  const btn=f.querySelector('button');btn.disabled=true;btn.textContent='جارٍ إرسال الطلب...';
+  done=1;clearTimeout(lt);const btn=f.querySelector('button');btn.disabled=true;btn.textContent='جارٍ إرسال الطلب...';
   try{const r=await fetch('/api/orders',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...d,sku:p.sku,token,attribution:at})}),j=await r.json();
    if(!r.ok)throw Error(j.error);set('order',j);location.href='/merci'}
-  catch(x){err.textContent=x.message||'تعذر الاتصال، أعد المحاولة.';btn.disabled=false;btn.textContent='تأكيد الطلب'}}}
+  catch(x){err.textContent=x.message||'تعذر الاتصال، أعد المحاولة.';btn.disabled=false;btn.textContent='تأكيد الطلب';done=0}}}
 const o=get('order'),t=$('#thanks');
 if(t&&o){t.textContent='';const h=document.createElement('h1');h.textContent='تم تسجيل طلبك';t.append(h);
  [`رقم الطلب: ${o.orderId}`,`${o.product} × ${o.quantity}`,`السعر الإجمالي: ${Number(o.total).toLocaleString('en-US')} دج`,'سنتصل بك أو نراسلك عبر واتساب لتأكيد الطلب. الدفع عند الاستلام.'].forEach(s=>{const e=document.createElement('p');e.textContent=s;t.append(e)});

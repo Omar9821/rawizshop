@@ -199,6 +199,29 @@ app.post('/api/track', limit(120), async (req, res) => {
   res.sendStatus(204);
 });
 
+app.post('/api/leads', limit(30), async (req, res) => {
+  try {
+    const b = req.body || {}, t = (k, n = 150) => String(b[k] ?? '').trim().slice(0, n);
+    const p = (await liveProducts()).find(x => x.sku === b.sku), phone = t('phone'), qty = Math.min(10, Math.max(1, Number(b.quantity) || 1));
+    if (b.website || !p || !/^0[5-7]\d{8}$/.test(phone) || t('name').length < 3 || !/^[\w-]{16,64}$/.test(b.token || '')) return res.sendStatus(204);
+    const h = sha(b.token).slice(0, 10).toUpperCase();
+    if (await getJ('order:RW-' + h)) return res.sendStatus(204);          // already a real order
+    const id = 'LD-' + h, old = (await getJ('lead:' + id)) || {};
+    const color = t('color', 40), colors = (p.colors || []).map(c => c.name), wilaya = WILAYAS.includes(b.wilaya) ? b.wilaya : '';
+    const a = b.attribution || {}, s = (k, n = 300) => String(a[k] ?? '').slice(0, n);
+    const lead = {
+      ...old, orderId: id, date: old.date || new Date().toISOString(), name: t('name', 60), phone, wilaya, commune: t('commune', 60), address: t('address'),
+      productName: colors.includes(color) ? `${p.name} - اللون: ${color}` : p.name, sku: p.sku, quantity: qty, unitPrice: p.price, fee: '', total: totalFor(p, qty), status: 'متروك',
+      url: s('landing_page_url', 500), utm_source: s('utm_source'), utm_medium: s('utm_medium'), utm_campaign: s('utm_campaign'), utm_content: s('utm_content'),
+      fbclid: s('fbclid', 500), eventId: '', notes: 'طلب غير مكتمل (لم يضغط تأكيد الطلب)', referrer: s('referrer', 500),
+    };
+    // one sheet row per lead: push once name+phone+wilaya are known, or when the visitor leaves
+    if (!old.synced && (wilaya || b.final)) lead.synced = await sheetCall({ order: { ...lead, product: lead.productName } });
+    await setJ('lead:' + id, lead);
+    res.sendStatus(204);
+  } catch (e) { console.error('lead', e.message); res.sendStatus(204); }
+});
+
 app.post('/api/orders', limit(8), async (req, res, next) => {
   try {
     const b = req.body || {}, t = (k, n = 150) => String(b[k] ?? '').trim().slice(0, n), fail = (m, s = 400) => res.status(s).json({ error: m });
