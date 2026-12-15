@@ -54,19 +54,33 @@
     "available": true,
     "activeForAds": false,
     "images": [
-      "/img/convertible-shawl-1.png",
-      "/img/convertible-shawl-2.webp",
-      "/img/convertible-shawl-3.jpg"
+      "/img/convertible-shawl-navy.jpg",
+      "/img/convertible-shawl-brown.jpg",
+      "/img/convertible-shawl-grey.jpg",
+      "/img/convertible-shawl-brown-2.jpg"
     ],
-    "description": "شال كبير بنقشة المربعات، مزوّد بفتحتين للذراعين يتيح لك ارتداءه كشال أو كبونشو بحسب الحاجة. متوفر بألوان تظهر في الصور.",
+    "description": "شال كبير بنقشة المربعات، مزوّد بفتحتين للذراعين يتيح لك ارتداءه كشال أو كبونشو بحسب الحاجة. متوفر بثلاثة ألوان: كحلي، بني ورمادي.",
     "features": [
       "يُرتدى كشال أو كبونشو بفتحتين للذراعين",
-      "نقشة مربعات بألوان متناسقة",
       "مقاس كبير يغطي الكتفين والظهر"
     ],
     "usage": "افرد الشال وأدخل الذراعين من الفتحتين لارتدائه كبونشو، أو لُفّه على الكتفين كشال عادي.",
     "specs": [],
-    "faq": []
+    "faq": [],
+    "colors": [
+      {
+        "name": "كحلي",
+        "image": 0
+      },
+      {
+        "name": "بني",
+        "image": 1
+      },
+      {
+        "name": "رمادي",
+        "image": 2
+      }
+    ]
   },
   {
     "slug": "sensor-lamp-holder",

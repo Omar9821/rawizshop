@@ -138,6 +138,7 @@ app.get('/products/:slug', async (req, res, next) => {
       data: { product: { sku: p.sku, price: p.price, name: p.name, bundle2: p.bundle2 || 0 } },
       body: `<article class="product"><div class="pcol"><div class="stage">${p.price ? '<span class="badge">الدفع عند الاستلام</span>' : ''}${pic(p)}</div>${p.images?.length > 1 ? `<div class="thumbs">${p.images.map((u, i) => `<button type="button" data-i="${i}" class="${i ? '' : 'on'}" aria-label="صورة ${i + 1}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}</div>
 <div class="info"><h1>${esc(p.name)}</h1><p class="big">${money(p.price)}</p>${p.bundle2 > 0 ? `<p class="deal">عرض: قطعتان بـ ${money(p.bundle2)}</p>` : ''}
+${p.colors?.length ? `<div class="colors" role="group" aria-label="اختر اللون"><span class="clab">اللون:</span>${p.colors.map(c => `<button type="button" class="chip" data-color="${esc(c.name)}" data-i="${Number(c.image) || 0}">${esc(c.name)}</button>`).join('')}</div>` : ''}
 <ul class="trust"><li>${IC.cod}الدفع عند الاستلام</li><li>${IC.truck}التوصيل لكل الولايات</li><li>${IC.phone}نؤكد طلبك هاتفياً</li></ul>
 <a class="btn pulse" data-cta href="#order">اطلب الآن</a>
 ${p.description ? `<p class="desc">${esc(p.description)}</p>` : ''}</div>
@@ -153,6 +154,7 @@ ${p.specs?.length ? `<section class="rv"><h2>المواصفات</h2><ul class="s
 <label>الولاية<select name="wilaya" required><option value="">اختر الولاية</option>${WILAYAS.map(w => `<option>${esc(w)}</option>`).join('')}</select></label>
 <label>البلدية<input name="commune" required maxlength="60"></label>
 <label>العنوان<input name="address" required maxlength="150" autocomplete="street-address"></label>
+${p.colors?.length ? `<label>اللون<select name="color" required><option value="">اختر اللون</option>${p.colors.map(c => `<option>${esc(c.name)}</option>`).join('')}</select></label>` : ''}
 <label>الكمية<input name="quantity" type="number" min="1" max="10" value="1" inputmode="numeric" required></label>
 <label>ملاحظة للتوصيل (اختياري)<textarea name="notes" maxlength="300" rows="2"></textarea></label>
 <input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -202,6 +204,8 @@ app.post('/api/orders', limit(8), async (req, res, next) => {
     const b = req.body || {}, t = (k, n = 150) => String(b[k] ?? '').trim().slice(0, n), fail = (m, s = 400) => res.status(s).json({ error: m });
     const p = (await liveProducts()).find(x => x.sku === b.sku), qty = Number(b.quantity);
     if (b.website || !p) return fail('تعذر قبول الطلب.');
+    const color = t('color', 40), colors = (p.colors || []).map(c => c.name);
+    if (colors.length && !colors.includes(color)) return fail('اختر اللون.');
     const phone = t('phone');
     if (!/^0[5-7]\d{8}$/.test(phone) || t('name').length < 3 || !t('commune') || !t('address') || !Number.isInteger(qty) || qty < 1 || qty > 10 || !WILAYAS.includes(b.wilaya) || !/^[\w-]{16,64}$/.test(b.token || '')) return fail('تحقق من المعلومات المدخلة.');
     const id = 'RW-' + sha(b.token).slice(0, 10).toUpperCase();
@@ -213,7 +217,7 @@ app.post('/api/orders', limit(8), async (req, res, next) => {
     const a = b.attribution || {}, s = (k, n = 300) => String(a[k] ?? '').slice(0, n);
     const order = {
       orderId: id, date: new Date().toISOString(), name: t('name', 60), phone, wilaya: b.wilaya, commune: t('commune', 60), address: t('address'),
-      productName: p.name, sku: p.sku, quantity: qty, unitPrice: p.price, fee: '', total: totalFor(p, qty), status: 'جديد',
+      productName: colors.length ? `${p.name} - اللون: ${color}` : p.name, color: colors.length ? color : '', sku: p.sku, quantity: qty, unitPrice: p.price, fee: '', total: totalFor(p, qty), status: 'جديد',
       url: s('landing_page_url', 500), utm_source: s('utm_source'), utm_medium: s('utm_medium'), utm_campaign: s('utm_campaign'), utm_content: s('utm_content'),
       fbclid: s('fbclid', 500), eventId: 'purchase_' + id, notes: t('notes', 300), referrer: s('referrer', 500), synced: false,
     };
@@ -293,7 +297,7 @@ function cleanProduct(b, all, original) {
       slug: b.slug, name: b.name.trim(), sku: b.sku, price, bundle2: Math.max(0, parseInt(b.bundle2) || 0), metaProductId: String(b.metaProductId || ''), catalogStatus: String(b.catalogStatus || ''),
       visible: !!b.visible, available: !!b.available, activeForAds: !!b.activeForAds,
       images: lines(b.images).filter(x => /^\/(img|uploads)\/[\w.-]+$/.test(x)), description: String(b.description || ''), features: lines(b.features),
-      usage: String(b.usage || ''), specs: lines(b.specs), faq,
+      usage: String(b.usage || ''), specs: lines(b.specs), faq, ...(i >= 0 && all[i].colors?.length ? { colors: all[i].colors } : {}),
     },
   };
 }

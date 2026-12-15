@@ -31,3 +31,9 @@ if(t&&o){t.textContent='';const h=document.createElement('h1');h.textContent='ت
 })();
 (()=>{const st=document.querySelector('.stage');document.querySelectorAll('.thumbs button').forEach(b=>b.addEventListener('click',()=>{const im=st&&st.querySelector('img');if(!im)return;im.src=b.querySelector('img').src;im.style.animation='none';void im.offsetWidth;im.style.animation='';document.querySelectorAll('.thumbs button').forEach(x=>x.classList.toggle('on',x===b))}));
 const els=document.querySelectorAll('.rv');if('IntersectionObserver'in window){const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');o.unobserve(e.target)}}),{threshold:.08});els.forEach(e=>o.observe(e))}else els.forEach(e=>e.classList.add('in'))})();
+(()=>{const chips=[...document.querySelectorAll('.colors .chip')],sel=document.querySelector('#order select[name=color]');if(!chips.length||!sel)return;
+const thumbs=[...document.querySelectorAll('.thumbs button')],st=document.querySelector('.stage');
+const show=i=>{const b=thumbs[i];if(b){b.click();return}const im=st&&st.querySelector('img');if(im&&thumbs.length===0)return};
+const pick=(name,scroll)=>{chips.forEach(c=>{const on=c.dataset.color===name;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on)});sel.value=name;const c=chips.find(x=>x.dataset.color===name);if(c)show(+c.dataset.i)};
+chips.forEach(c=>c.addEventListener('click',()=>pick(c.dataset.color)));
+sel.addEventListener('change',()=>pick(sel.value));})();
