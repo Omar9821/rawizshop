@@ -15,7 +15,7 @@ if(p){track('ViewContent');const f=$('#order');let token=uid()+uid(),started=0,a
  const total=()=>{const n=Math.max(1,Math.min(10,+f.quantity.value||1));$('#total').textContent=`ملخص الطلب: ${p.name} × ${n}، السعر الإجمالي: ${((p.bundle2>0?Math.floor(n/2)*p.bundle2+(n%2)*p.price:p.price*n)).toLocaleString('en-US')} دج`};
  f.oninput=total;total();
  let sentL='',done=0;
- const lead=fin=>{if(done)return;const d=Object.fromEntries(new FormData(f));if(!/^0[5-7]\d{8}$/.test(d.phone||'')||(d.name||'').trim().length<3)return;
+ const lead=fin=>{if(done)return;const d=Object.fromEntries(new FormData(f));if(!/^\+?\d{10,15}$/.test((d.phone||'').replace(/[\s.\-()]/g,'')))return;
   const k=JSON.stringify([d.name,d.phone,d.wilaya,d.commune,d.address,d.color,d.quantity,fin?1:0]);if(k===sentL)return;sentL=k;
   const body=JSON.stringify({...d,sku:p.sku,token,attribution:at,final:fin?1:0});
   try{if(fin&&navigator.sendBeacon){navigator.sendBeacon('/api/leads',new Blob([body],{type:'application/json'}))}else fetch('/api/leads',{method:'POST',headers:{'content-type':'application/json'},body,keepalive:true}).catch(()=>{})}catch{}};
@@ -23,7 +23,7 @@ if(p){track('ViewContent');const f=$('#order');let token=uid()+uid(),started=0,a
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')lead(1)});addEventListener('pagehide',()=>lead(1));
  f.onsubmit=async e=>{e.preventDefault();const err=$('#err');err.textContent='';
   const d=Object.fromEntries(new FormData(f));
-  if(!/^0[5-7]\d{8}$/.test(d.phone)){err.textContent='رقم الهاتف غير صحيح (مثال: 0550000000)';return}
+  if(!/^\+?\d{10,15}$/.test((d.phone||'').replace(/[\s.\-()]/g,''))){err.textContent='رقم الهاتف غير صحيح (10 أرقام على الأقل، مثال: 0550000000)';return}
   if(!f.checkValidity()){f.reportValidity();return}
   done=1;clearTimeout(lt);const btn=f.querySelector('button');btn.disabled=true;btn.textContent='جارٍ إرسال الطلب...';
   try{const r=await fetch('/api/orders',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...d,sku:p.sku,token,attribution:at})}),j=await r.json();

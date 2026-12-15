@@ -29,6 +29,7 @@ const liveProducts = async () => (await allProducts()).filter(p => p.visible && 
 /* ---------- helpers ---------- */
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const sha = v => crypto.createHash('sha256').update(String(v).trim().toLowerCase()).digest('hex');
+const normPhone = v => { const x = String(v ?? '').replace(/[\s.\-()]/g, ''); return /^\+?\d{10,15}$/.test(x) ? x : ''; };
 const money = n => `${Number(n).toLocaleString('en-US')} دج`;
 const clientIp = req => req.headers['x-nf-client-connection-ip'] || String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'local';
 const baseUrl = req => E.SITE_URL || `https://${req.headers['x-forwarded-host'] || req.headers.host}`;
@@ -155,11 +156,11 @@ ${p.specs?.length ? `<section class="rv"><h2>المواصفات</h2><ul class="s
 <section class="rv"><h2>كيف تطلب؟</h2><div class="steps"><div><b>1</b>املأ نموذج الطلب أدناه</div><div><b>2</b>نتصل بك لتأكيد الطلب</div><div><b>3</b>استلم طلبك وادفع عند الاستلام</div></div></section>
 <section class="rv"><h2>أسئلة شائعة</h2>${faq}</section></div>
 <form id="order" novalidate><h2>أكمل طلبك</h2>
-<label>الاسم واللقب<input name="name" required minlength="3" maxlength="60" autocomplete="name"></label>
-<label>رقم الهاتف<input name="phone" type="tel" inputmode="numeric" required maxlength="10" placeholder="05XXXXXXXX" dir="ltr" autocomplete="tel"></label>
-<label>الولاية<select name="wilaya" required><option value="">اختر الولاية</option>${WILAYAS.map(w => `<option>${esc(w)}</option>`).join('')}</select></label>
-<label>البلدية<input name="commune" required maxlength="60"></label>
-<label>العنوان<input name="address" required maxlength="150" autocomplete="street-address"></label>
+<label>الاسم واللقب (اختياري)<input name="name" maxlength="60" autocomplete="name"></label>
+<label>رقم الهاتف<input name="phone" type="tel" inputmode="numeric" required maxlength="20" placeholder="05XXXXXXXX" dir="ltr" autocomplete="tel"></label>
+<label>الولاية (اختياري)<select name="wilaya"><option value="">اختر الولاية</option>${WILAYAS.map(w => `<option>${esc(w)}</option>`).join('')}</select></label>
+<label>البلدية (اختياري)<input name="commune" maxlength="60"></label>
+<label>العنوان (اختياري)<input name="address" maxlength="150" autocomplete="street-address"></label>
 ${p.colors?.length ? `<label>اللون<select name="color" required><option value="">اختر اللون</option>${p.colors.map(c => `<option>${esc(c.name)}</option>`).join('')}</select></label>` : ''}
 <label>الكمية<input name="quantity" type="number" min="1" max="10" value="1" inputmode="numeric" required></label>
 <label>ملاحظة للتوصيل (اختياري)<textarea name="notes" maxlength="300" rows="2"></textarea></label>
@@ -208,15 +209,15 @@ app.post('/api/track', limit(120), async (req, res) => {
 app.post('/api/leads', limit(30), async (req, res) => {
   try {
     const b = req.body || {}, t = (k, n = 150) => String(b[k] ?? '').trim().slice(0, n);
-    const p = (await liveProducts()).find(x => x.sku === b.sku), phone = t('phone'), qty = Math.min(10, Math.max(1, Number(b.quantity) || 1));
-    if (b.website || !p || !/^0[5-7]\d{8}$/.test(phone) || t('name').length < 3 || !/^[\w-]{16,64}$/.test(b.token || '')) return res.sendStatus(204);
+    const p = (await liveProducts()).find(x => x.sku === b.sku), phone = normPhone(b.phone), qty = Math.min(10, Math.max(1, Number(b.quantity) || 1));
+    if (b.website || !p || !phone || !/^[\w-]{16,64}$/.test(b.token || '')) return res.sendStatus(204);
     const h = sha(b.token).slice(0, 10).toUpperCase();
     if (await getJ('order:RW-' + h)) return res.sendStatus(204);          // already a real order
     const id = 'LD-' + h, old = (await getJ('lead:' + id)) || {};
     const color = t('color', 40), colors = (p.colors || []).map(c => c.name), wilaya = WILAYAS.includes(b.wilaya) ? b.wilaya : '';
     const a = b.attribution || {}, s = (k, n = 300) => String(a[k] ?? '').slice(0, n);
     const lead = {
-      ...old, orderId: id, date: old.date || new Date().toISOString(), name: t('name', 60), phone, wilaya, commune: t('commune', 60), address: t('address'),
+      ...old, orderId: id, date: old.date || new Date().toISOString(), name: t('name', 60) || 'بدون اسم', phone, wilaya, commune: t('commune', 60), address: t('address'),
       productName: colors.includes(color) ? `${p.name} - اللون: ${color}` : p.name, sku: p.sku, quantity: qty, unitPrice: p.price, fee: '', total: totalFor(p, qty), status: 'متروك',
       url: s('landing_page_url', 500), utm_source: s('utm_source'), utm_medium: s('utm_medium'), utm_campaign: s('utm_campaign'), utm_content: s('utm_content'),
       fbclid: s('fbclid', 500), eventId: '', notes: 'طلب غير مكتمل (لم يضغط تأكيد الطلب)', referrer: s('referrer', 500),
@@ -235,8 +236,9 @@ app.post('/api/orders', limit(8), async (req, res, next) => {
     if (b.website || !p) return fail('تعذر قبول الطلب.');
     const color = t('color', 40), colors = (p.colors || []).map(c => c.name);
     if (colors.length && !colors.includes(color)) return fail('اختر اللون.');
-    const phone = t('phone');
-    if (!/^0[5-7]\d{8}$/.test(phone) || t('name').length < 3 || !t('commune') || !t('address') || !Number.isInteger(qty) || qty < 1 || qty > 10 || !WILAYAS.includes(b.wilaya) || !/^[\w-]{16,64}$/.test(b.token || '')) return fail('تحقق من المعلومات المدخلة.');
+    const phone = normPhone(b.phone);
+    if (!phone) return fail('رقم الهاتف غير صحيح (10 أرقام على الأقل).');
+    if (!Number.isInteger(qty) || qty < 1 || qty > 10 || (b.wilaya && !WILAYAS.includes(b.wilaya)) || !/^[\w-]{16,64}$/.test(b.token || '')) return fail('تحقق من المعلومات المدخلة.');
     const id = 'RW-' + sha(b.token).slice(0, 10).toUpperCase();
     const reply = o => ({ orderId: o.orderId, eventId: o.eventId, sku: o.sku, product: o.productName, quantity: o.quantity, unitPrice: o.unitPrice, total: o.total });
     const existing = await getJ('order:' + id);
@@ -245,17 +247,18 @@ app.post('/api/orders', limit(8), async (req, res, next) => {
     if (dup && Date.now() - dup.at < 600000) return fail('سجلنا طلباً لهذا المنتج بهذا الرقم قبل قليل. سنتصل بك قريباً.', 409);
     const a = b.attribution || {}, s = (k, n = 300) => String(a[k] ?? '').slice(0, n);
     const order = {
-      orderId: id, date: new Date().toISOString(), name: t('name', 60), phone, wilaya: b.wilaya, commune: t('commune', 60), address: t('address'),
+      orderId: id, date: new Date().toISOString(), name: t('name', 60) || 'بدون اسم', phone, wilaya: b.wilaya || '', commune: t('commune', 60), address: t('address'),
       productName: colors.length ? `${p.name} - اللون: ${color}` : p.name, color: colors.length ? color : '', sku: p.sku, quantity: qty, unitPrice: p.price, fee: '', total: totalFor(p, qty), status: 'جديد',
       url: s('landing_page_url', 500), utm_source: s('utm_source'), utm_medium: s('utm_medium'), utm_campaign: s('utm_campaign'), utm_content: s('utm_content'),
       fbclid: s('fbclid', 500), eventId: 'purchase_' + id, notes: t('notes', 300), referrer: s('referrer', 500), synced: false,
     };
     await setJ('order:' + id, order);           // the order is durably saved here
     await setJ(dupKey, { id, at: Date.now() });
-    const [fn, ...ln] = order.name.split(/\s+/);
+    const [fn, ...ln] = t('name', 60) ? order.name.split(/\s+/) : [''];
+    const dg = phone.replace(/\D/g, ''), intl = dg.startsWith('00') ? dg.slice(2) : dg.startsWith('0') ? '213' + dg.slice(1) : dg;
     await Promise.all([
       pushOrder(order),
-      capi(req, 'Purchase', order.eventId, p, qty, { ph: [sha('213' + phone.slice(1))], fn: [sha(fn)], ...(ln.length && { ln: [sha(ln.join(' '))] }), country: [sha('dz')] }),
+      capi(req, 'Purchase', order.eventId, p, qty, { ph: [sha(intl)], ...(fn && { fn: [sha(fn)] }), ...(ln.length && { ln: [sha(ln.join(' '))] }), country: [sha('dz')] }),
     ]);
     res.json(reply(order));
   } catch (e) { next(e); }
