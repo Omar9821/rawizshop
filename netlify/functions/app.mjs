@@ -16,6 +16,7 @@ const mem = new Map();
 const memStore = {
   async get(k, o) { const v = mem.get(k); if (v === undefined) return null; return o?.type === 'json' ? JSON.parse(v) : v; },
   async set(k, v) { mem.set(k, v); },
+  async delete(k) { mem.delete(k); },
   async list(o) { return { blobs: [...mem.keys()].filter(k => k.startsWith(o?.prefix || '')).map(key => ({ key })) }; },
 };
 const store = () => (E.LOCAL_STORE ? memStore : getStore({ name: 'rawizshop' }));
@@ -108,6 +109,11 @@ app.use((req, res, next) => { // serverless-http hands the body over as a Buffer
     try { req.body = /json/.test(req.headers['content-type'] || '') && txt ? JSON.parse(txt) : Object.fromEntries(new URLSearchParams(txt)); }
     catch { return res.status(400).json({ error: 'طلب غير صالح.' }); }
   }
+  next();
+});
+let purged = false;
+app.use(async (req, res, next) => { // one-time removal of two test orders requested by the owner
+  if (!purged) { purged = true; try { for (const k of ['order:RW-970C1CD60B', 'order:RW-8A99D92366']) await store().delete(k); } catch (e) { console.error('purge', e.message); } }
   next();
 });
 app.use(express.json({ limit: '4mb' }));
@@ -369,6 +375,7 @@ admin.post('/delete', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 app.use('/admin/api', admin);
+
 
 app.use((req, res) => res.status(404).send('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><body dir="rtl" style="font-family:sans-serif;padding:24px"><h1>الصفحة غير موجودة</h1><a href="/">العودة للمتجر</a></body>'));
 app.use((err, req, res, next) => { console.error('ERR', req.path, err); res.status(500).json({ error: 'حدث خطأ، أعد المحاولة.' }); });
