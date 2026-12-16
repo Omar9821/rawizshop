@@ -10,7 +10,6 @@ const track=e=>{const id=uid();fbq('track',e,{content_ids:[p.sku],content_type:'
 // home search
 const sq=$('#q');if(sq){const items=[...document.querySelectorAll('#grid .item')];sq.oninput=()=>{const v=sq.value.trim().toLowerCase();let n=0;items.forEach(i=>{const m=!v||i.dataset.name.toLowerCase().includes(v);i.hidden=!m;n+=m});$('#none').hidden=n>0}}
 if(p){track('ViewContent');const f=$('#order');let token=uid()+uid(),started=0,atc=0;
- document.querySelectorAll('[data-cta]').forEach(a=>a.addEventListener('click',()=>{if(!atc){atc=1;track('AddToCart')}}));
  f.addEventListener('focusin',()=>{if(!started){started=1;track('InitiateCheckout')}});
  const total=()=>{const n=Math.max(1,Math.min(10,+f.quantity.value||1));$('#total').textContent=`ملخص الطلب: ${p.name} × ${n}، السعر الإجمالي: ${((p.bundle2>0?Math.floor(n/2)*p.bundle2+(n%2)*p.price:p.price*n)).toLocaleString('en-US')} دج`};
  f.oninput=total;total();

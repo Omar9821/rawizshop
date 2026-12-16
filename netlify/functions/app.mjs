@@ -197,12 +197,26 @@ app.get('/uploads/:n', async (req, res) => {
   res.set('cache-control', 'public,max-age=31536000,immutable').type(req.params.n.split('.').pop()).send(Buffer.from(d));
 });
 
+let lastSweep = 0;
+async function sweepLeads() { // push leads the visitor left behind without a "leaving" signal, once they are 20 minutes old
+  if (Date.now() - lastSweep < 300000) return; lastSweep = Date.now();
+  const { blobs } = await store().list({ prefix: 'lead:' });
+  let n = 0;
+  for (const bl of blobs.slice(-200)) {
+    if (n >= 5) break;
+    const l = await getJ(bl.key);
+    if (!l || l.synced || Date.now() - new Date(l.date) < 1200000) continue;
+    if (await getJ('order:RW-' + l.orderId.slice(3))) { l.synced = 'skipped'; await setJ(bl.key, l); continue; }
+    l.synced = await sheetCall({ order: { ...l, product: l.productName } }); await setJ(bl.key, l); n++;
+  }
+}
 /* ---------- tracking + orders ---------- */
 app.post('/api/track', limit(120), async (req, res) => {
   const p = (await liveProducts()).find(x => x.sku === req.body.sku);
-  if (p && ['ViewContent', 'AddToCart', 'InitiateCheckout'].includes(req.body.event) && /^[\w-]{8,80}$/.test(String(req.body.eventId))) {
+  if (p && ['ViewContent', 'InitiateCheckout'].includes(req.body.event) && /^[\w-]{8,80}$/.test(String(req.body.eventId))) {
     await withTimeout(capi(req, req.body.event, req.body.eventId, p, 1), 3500);
   }
+  await withTimeout(sweepLeads().catch(e => console.error('sweep', e.message)), 4000);
   res.sendStatus(204);
 });
 
@@ -218,12 +232,12 @@ app.post('/api/leads', limit(30), async (req, res) => {
     const a = b.attribution || {}, s = (k, n = 300) => String(a[k] ?? '').slice(0, n);
     const lead = {
       ...old, orderId: id, date: old.date || new Date().toISOString(), name: t('name', 60) || 'بدون اسم', phone, wilaya, commune: t('commune', 60), address: t('address'),
-      productName: colors.includes(color) ? `${p.name} - اللون: ${color}` : p.name, sku: p.sku, quantity: qty, unitPrice: p.price, fee: '', total: totalFor(p, qty), status: 'متروك',
+      productName: colors.includes(color) ? `${p.name} - اللون: ${color}` : p.name, sku: p.sku, quantity: qty, unitPrice: p.price, fee: '', total: totalFor(p, qty), status: 'جديد',
       url: s('landing_page_url', 500), utm_source: s('utm_source'), utm_medium: s('utm_medium'), utm_campaign: s('utm_campaign'), utm_content: s('utm_content'),
-      fbclid: s('fbclid', 500), eventId: '', notes: 'طلب غير مكتمل (لم يضغط تأكيد الطلب)', referrer: s('referrer', 500),
+      fbclid: s('fbclid', 500), eventId: '', notes: 'طلب غير مكتمل: الزبون كتب رقمه ولم يؤكد، اتصل به لتأكيد الطلب', referrer: s('referrer', 500),
     };
     // one sheet row per lead: push once name+phone+wilaya are known, or when the visitor leaves
-    if (!old.synced && (wilaya || b.final)) lead.synced = await sheetCall({ order: { ...lead, product: lead.productName } });
+    if (!old.synced && b.final) lead.synced = await sheetCall({ order: { ...lead, product: lead.productName } });
     await setJ('lead:' + id, lead);
     res.sendStatus(204);
   } catch (e) { console.error('lead', e.message); res.sendStatus(204); }
